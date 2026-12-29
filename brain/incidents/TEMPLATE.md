@@ -11,8 +11,8 @@ status: active
 ## 1. 基本信息
 
 - **日期 / 时间窗**：`YYYY-MM-DD HH:MM ~ HH:MM`
-- **影响范围 / 场景**：例如 `grab` / `指标口径` / `双通道`
-- **关联标识**：`traceId`（BJS 开头）、`requestId`（HT 开头）、`traceId`
+- **影响范围 / 场景**：例如 `grab` / `559` / `双通道`
+- **关联标识**：`serialNumber`（BJS 开头）、`serialId`（HT 开头）、`traceId`
 - **风险等级**：`Fast` / `Standard` / `Strict`
 
 ## 2. 事实 vs 推断

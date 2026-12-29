@@ -82,11 +82,11 @@ sh scripts/switch-host.sh --targets antigravity-global --mode symlink --install-
 ### 2. 定时后台巡检（`/schedule` & Scheduled Tasks）
 在左侧 **Scheduled Tasks** 或对话框里用 `/schedule` 配置 Cron：
 - 每周五 17:00 自动跑一次 RSI 体检（`ruminate --write-backlog` + `meditate` + `audit`）；
-- 每天 09:00 生成晨间简报（搭配 `reflect`）。
+- 每天 09:00 生成晨间简报（按需自定义定时任务）。
 - 可开启 **Settings → App Settings → Run in background / Keep computer awake** 防止休眠中断。
 
 ### 3. 生命周期 Hooks（`~/.gemini/config/hooks.json` 或 `.agents/hooks.json`）
-Antigravity 支持 6 个生命周期事件：`SessionStart`、`PreToolUse`、`PostToolUse`、`PreInvocation`、`PostInvocation`、`Stop`。本仓库通过 [hooks.json](../.agents/hooks.json) 与 [agy_hook_adapter.py](../hooks/agy_hook_adapter.py) 内置：
+Antigravity 支持 6 个生命周期事件：`SessionStart`、`PreToolUse`、`PostToolUse`、`PreInvocation`、`PostInvocation`、`Stop`。本仓库通过 [switch_host.py](../scripts/switch_host.py)（安装到全局 `~/.gemini/config/hooks.json`）与 [agy_hook_adapter.py](../hooks/agy_hook_adapter.py) 内置：
 - `SessionStart`：自动播报模式、活跃工单与 RSI 健康度；
 - `PreToolUse`：拦截 `git reset --hard` 与 `git push --force`（以 `exit 0 + {"decision":"deny"}` 生效）。
 

@@ -15,7 +15,7 @@
 
 ```mermaid
 flowchart LR
-    U["用户意图"] --> P["1. pstack 路由层<br/>/poteto-mode + 33 Skills + 9 Playbooks"]
+    U["用户意图"] --> P["1. pstack 路由层<br/>/poteto-mode + 22 Skills + 9 Playbooks"]
     P --> N["2. Noodle 厨房编排<br/>mise -> backlog -> orders -> worktree -> verify -> merge"]
     N --> B["3. brainmaxxing 记忆与 RSI<br/>reflect -> ruminate -> meditate -> promote"]
     B -->|"结构化下沉为 hook / unit-test / eval / script-guard"| P
@@ -29,11 +29,11 @@ flowchart LR
 | [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | 字节级一致的极简宪章（预算 ≤ 4096B，基于 `$PSTACK_OS_HOME`） |
 | [pstack.config.json](pstack.config.json) | 信任模式、预算上限、RSI 与并发配置 |
 | [playbooks/INDEX.md](playbooks/INDEX.md) | 9 套任务剧本总索引与 L1–L4 信任梯度 |
-| `skills/` | 33 个模块化 Skill（19 工程/RSI + 14 通用工程，零重名） |
+| `skills/` | 22 个通用工程/RSI Skill（零重名） |
 | [brain/index.md](brain/index.md) | Obsidian 兼容知识库索引与 `AUTO-SESSIONS` 锚点 |
 | `registry/` & `lib/` | 无密服务注册表 + `secrets.py` / `output_guard.py` / `registry.py`（纯 stdlib） |
 | `runtime/` | 核心引擎（`rsi_engine` / `noodle_engine` / `gatekeeper` / `business_bridge` / [pstack_cli.py](runtime/pstack_cli.py)） |
-| `hooks/` & `.agents/` | Antigravity 原生 [hooks.json](.agents/hooks.json) 适配器 + Git `pre-commit` 守卫 |
+| `hooks/` & `.agents/` | Antigravity [agy_hook_adapter.py](hooks/agy_hook_adapter.py)（由 `switch_host.py` 按需生成全局 `hooks.json`）+ Git `pre-commit` 守卫 |
 | `evals/` & `tests/` | [scenarios.json](evals/scenarios.json)（15 回归场景）+ 9 套单元/集成测试 |
 | `scripts/` | 跨平台 [switch_host.py](scripts/switch_host.py)（附 `.ps1` / `.sh`）、[install_pstack_hooks.py](scripts/install_pstack_hooks.py)（附 `.ps1` / `.sh`）、`check_diff_hygiene.py`、`check_repo_freshness.py` |
 

@@ -19,9 +19,9 @@ class DiffHygieneTests(unittest.TestCase):
     def test_sensitive_logging_blocks_plaintext_and_allows_status(self):
         mod = load_module()
         added = {
-            "src/main/java/com/demo/OrderRetryService.java": [
+            "src/main/java/com/demo/GrabOccupyService.java": [
                 (10, '        log.info("sending request token=" + token);'),
-                (11, '        log.info("[订单处理] traceId={} tokenConfigured={}", traceId, tokenConfigured);'),
+                (11, '        log.info("[占座] serialNumber={} tokenConfigured={}", serialNumber, tokenConfigured);'),
                 (12, '        // token 仅用于状态检查'),
             ]
         }
@@ -40,8 +40,8 @@ class DiffHygieneTests(unittest.TestCase):
 
     def test_java_complex_code_flags_missing_doc_comment_and_log(self):
         mod = load_module()
-        rel = "src/main/java/com/demo/OrderRetryService.java"
-        lines = [(1, "public class OrderRetryService {"), (2, "    private final ReentrantLock lock = new ReentrantLock();")]
+        rel = "src/main/java/com/demo/GrabOccupyService.java"
+        lines = [(1, "public class GrabOccupyService {"), (2, "    private final ReentrantLock lock = new ReentrantLock();")]
         for i in range(3, 33):
             lines.append((i, f"    int v{i} = {i};"))
         lines.append((33, "}"))
@@ -55,13 +55,13 @@ class DiffHygieneTests(unittest.TestCase):
 
     def test_java_compliant_change_passes_cleanly(self):
         mod = load_module()
-        rel = "src/main/java/com/demo/OrderRetryService.java"
+        rel = "src/main/java/com/demo/GrabOccupyService.java"
         lines = [
-            (1, "public class OrderRetryService {"),
-            (2, "    // 仅针对当前内部单号加锁，防止重复订单处理"),
+            (1, "public class GrabOccupyService {"),
+            (2, "    // 仅针对当前内部单号加锁，防止重复占座"),
             (3, "    private final ReentrantLock lock = new ReentrantLock();"),
-            (4, "    public void processOrder(String traceId) {"),
-            (5, "        log.info(\"[订单处理-发起] traceId={}\", traceId);"),
+            (4, "    public void occupy(String serialNumber) {"),
+            (5, "        log.info(\"[抢票占座-发起] serialNumber={}\", serialNumber);"),
             (6, "    }"),
             (7, "}"),
         ]
@@ -74,7 +74,7 @@ class DiffHygieneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True)
-            svc = repo / "src" / "main" / "java" / "com" / "demo" / "OrderService.java"
+            svc = repo / "src" / "main" / "java" / "com" / "demo" / "OccupyService.java"
             svc.parent.mkdir(parents=True, exist_ok=True)
             svc.write_text('log.info("bad=" + secret);\n', encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True)
@@ -91,11 +91,11 @@ class DiffHygieneTests(unittest.TestCase):
 
             # Fix secret leak, add Chinese comment + structured log + doc update
             svc.write_text(
-                "// 订单处理入口：按 traceId 记录排查锚点\n"
-                'log.info("[订单处理-发起] traceId={}", traceId);\n',
+                "// 占座入口：按 serialNumber 记录排查锚点\n"
+                'log.info("[抢票占座-发起] serialNumber={}", serialNumber);\n',
                 encoding="utf-8",
             )
-            doc = repo / "docs" / "ai" / "atlas" / "order.md"
+            doc = repo / "docs" / "ai" / "atlas" / "occupy.md"
             doc.parent.mkdir(parents=True, exist_ok=True)
             doc.write_text("# occupy\n", encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=repo, check=True, capture_output=True)

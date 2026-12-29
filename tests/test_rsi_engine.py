@@ -66,31 +66,31 @@ class TestRsiEngine(unittest.TestCase):
 
             res1 = rsi_engine.reflect(
                 root=root,
-                title="订单处理超时未打日志",
-                symptom="重试失败后缺少 traceId 线索",
-                lesson="重试分支必须打印 [order-retry] traceId=... reason=...",
+                title="占座超时未打日志",
+                symptom="重试失败后缺少 serialNumber 线索",
+                lesson="重试分支必须打印 [occupy-retry] serialNumber=... reason=...",
                 category="prose",
-                pattern_key="retry-missing-log",
+                pattern_key="occupy-missing-log",
                 evidence="trace-001",
             )
             self.assertFalse(res1["promoted"])
-            self.assertEqual(res1["pattern_key"], "retry-missing-log")
+            self.assertEqual(res1["pattern_key"], "occupy-missing-log")
             note_path = Path(res1["session_note"])
             if not note_path.is_absolute():
                 note_path = root / note_path
             self.assertTrue(note_path.exists())
             note_text = note_path.read_text(encoding="utf-8")
             self.assertIn("type: session", note_text)
-            self.assertIn("pattern_key: retry-missing-log", note_text)
+            self.assertIn("pattern_key: occupy-missing-log", note_text)
 
             # 再次写入同一 pattern，验证 brain/index.md 锚点块仅保留一份且记录幂等更新。
             res2 = rsi_engine.reflect(
                 root=root,
-                title="订单处理超时未打日志",
-                symptom="再次漏打 traceId",
+                title="占座超时未打日志",
+                symptom="再次漏打 serialNumber",
                 lesson="把日志检查下沉为 diff 守卫",
                 category="prose",
-                pattern_key="retry-missing-log",
+                pattern_key="occupy-missing-log",
             )
             self.assertFalse(res2["promoted"])
 
@@ -138,7 +138,7 @@ class TestRsiEngine(unittest.TestCase):
             transcript = root / "session.log"
             transcript.write_text(
                 "step1 ok\n"
-                "[FAIL] verify_指标口径 failed\n"
+                "[FAIL] verify_559 failed\n"
                 "ERROR timeout calling upstream\n"
                 "/correct 再次忘记合并双引擎\n",
                 encoding="utf-8",

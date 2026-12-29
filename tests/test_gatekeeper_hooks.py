@@ -14,6 +14,7 @@ if str(PSTACK_ROOT) not in sys.path:
     sys.path.insert(0, str(PSTACK_ROOT))
 
 from runtime import gatekeeper  # noqa: E402
+from scripts import switch_host  # noqa: E402
 
 
 def _make_clean_fixture(root: Path) -> None:
@@ -154,9 +155,9 @@ class TestGatekeeperAndHooks(unittest.TestCase):
         self.assertEqual(r_post.returncode, 0, msg=r_post.stderr)
 
     def test_agy_hooks_json_and_adapter(self) -> None:
-        hooks_json_path = PSTACK_ROOT / ".agents" / "hooks.json"
-        self.assertTrue(hooks_json_path.is_file(), msg="missing .agents/hooks.json")
-        cfg = json.loads(hooks_json_path.read_text(encoding="utf-8"))
+        # 由 switch_host 动态渲染全局/工作区 hooks.json，避免仓库内静态留存与全局叠加触发两次。
+        rendered = switch_host.render_agy_hooks_json("hooks/agy_hook_adapter.py", "python")
+        cfg = json.loads(rendered)
         # 验证 SessionStart 为平铺命令列表，PreToolUse 为 matcher + hooks 分组结构。
         session_handlers = cfg["pstack-session-brief"]["SessionStart"]
         self.assertIsInstance(session_handlers, list)

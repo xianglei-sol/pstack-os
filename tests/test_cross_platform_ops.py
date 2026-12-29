@@ -83,7 +83,7 @@ class TestCrossPlatformOps(unittest.TestCase):
             win_hooks = json.loads((win_home / ".gemini" / "config" / "hooks.json").read_text(encoding="utf-8"))
             win_cmd = win_hooks["pstack-session-brief"]["SessionStart"][0]["command"]
             self.assertTrue(win_cmd.startswith("python "))
-            self.assertNotIn("pstack-os", win_cmd)
+            self.assertNotIn("AI_Profile", win_cmd)
             self.assertTrue((win_home / ".claude" / "skills" / "demo" / "SKILL.md").is_file())
 
             # POSIX (macOS/Linux) 模式渲染 python3
@@ -143,6 +143,25 @@ class TestCrossPlatformOps(unittest.TestCase):
                 pstack_root=pstack_dir,
             )
             self.assertEqual(r_dup["status"], "already-installed")
+
+    def test_windows_cmd_calls_avoid_text_decoding(self) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            src = Path(tmp) / "src-skills"
+            dst = Path(tmp) / "dst-skills"
+            src.mkdir(parents=True, exist_ok=True)
+            dst.mkdir(parents=True, exist_ok=True)
+            fake_proc = subprocess.CompletedProcess(args=[], returncode=0, stdout=b"", stderr=b"")
+
+            with mock.patch.object(switch_host.subprocess, "run", return_value=fake_proc) as mock_run:
+                switch_host._link_or_copy_dir(src, dst, mode="symlink", is_win=True)
+                switch_host._remove_link_or_tree(dst, is_win=True)
+
+            self.assertEqual(mock_run.call_count, 2)
+            for call in mock_run.call_args_list:
+                kwargs = call.kwargs
+                self.assertTrue(kwargs.get("capture_output"))
+                self.assertFalse(kwargs.get("text"))
+                self.assertIsNone(kwargs.get("encoding"))
 
     def test_shell_wrappers_use_lf_only(self) -> None:
         for name in ("switch-host.sh", "install-pstack-hooks.sh"):

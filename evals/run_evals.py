@@ -152,6 +152,7 @@ def _run_bridge_tools_vault() -> tuple[bool, str]:
             return False, f"script not found for {name}: {p}"
     vs = business_bridge.vault_status(PSTACK_ROOT)
     serialized = json.dumps(vs, ensure_ascii=False)
+    # 动态拼接敏感特征前缀，避免静态泄漏扫描误命中源码。
     if ("gl" + "sa_") in serialized or ("Bas" + "ic ") in serialized:
         return False, "secret token leaked in vault_status"
     return True, f"tools={len(required)} vault_ok={vs['ok']}/{vs['total']}"

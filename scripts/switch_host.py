@@ -106,13 +106,19 @@ def _sync_file(src: Path, dst: Path, mode: str, dry_run: bool, is_win: bool) -> 
     _log("OK", action="copy", dst=dst, src=src, platform="windows" if is_win else "posix")
 
 
+def _run_cmd_bytes(args: list[str]) -> subprocess.CompletedProcess[bytes]:
+    # 中文 Windows 的 cmd.exe 输出为 GBK；Python 3.15 默认 UTF-8 模式下用 text=True 会触发解码异常，
+    # 此处仅依赖 returncode，按字节捕获以彻底规避跨编码解码崩溃。
+    return subprocess.run(args, capture_output=True)
+
+
 def _remove_link_or_tree(path: Path, is_win: bool) -> None:
     if path.is_symlink():
         path.unlink()
         return
     if is_win:
         # Windows Junction 在 Python 中可能不表现为 is_symlink，优先用 rmdir 仅拆联接点。
-        res = subprocess.run(["cmd", "/c", "rmdir", str(path)], capture_output=True, text=True)
+        res = _run_cmd_bytes(["cmd", "/c", "rmdir", str(path)])
         if res.returncode == 0:
             return
     if path.is_dir():
@@ -124,11 +130,7 @@ def _remove_link_or_tree(path: Path, is_win: bool) -> None:
 def _link_or_copy_dir(src: Path, dst: Path, mode: str, is_win: bool) -> None:
     if mode == "symlink":
         if is_win:
-            res = subprocess.run(
-                ["cmd", "/c", "mklink", "/J", str(dst), str(src)],
-                capture_output=True,
-                text=True,
-            )
+            res = _run_cmd_bytes(["cmd", "/c", "mklink", "/J", str(dst), str(src)])
             if res.returncode == 0:
                 _log("OK", action="junction", dst=dst, target=src)
                 return
@@ -154,7 +156,7 @@ def _sync_skills_tree(src_dir: Path, dst_dir: Path, mode: str, dry_run: bool, is
             dst_dir.unlink()
         elif is_win:
             # 仅拆联接点；若是实体目录则按子技能增量同步，避免误删用户自建技能。
-            res = subprocess.run(["cmd", "/c", "rmdir", str(dst_dir)], capture_output=True, text=True)
+            res = _run_cmd_bytes(["cmd", "/c", "rmdir", str(dst_dir)])
             if res.returncode != 0:
                 _log("WARN", action="merge-existing-skills-dir", dst=dst_dir)
                 for skill in sorted(p for p in src_dir.iterdir() if p.is_dir()):

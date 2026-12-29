@@ -8,16 +8,16 @@ status: active
 
 ## 背景
 
-`pstack-os` 将 Lauren Tan（`@poteto`）三支柱工程体系（`pstack` + `brainmaxxing` RSI + `noodle`）落地为本地可审计、可回滚的 Personal AI OS，需要同时支持 Windows、macOS 和 Linux 并保持零第三方 Python 依赖。
+`pstack-os` 将三支柱工程体系（`pstack` + `brainmaxxing` RSI + `noodle`）整合为一个轻量、零第三方依赖、跨平台（Windows / macOS / Linux）的 Personal AI OS 仓库。
 
 ## 决策
 
-1. **单一干净仓库**：将宪章、技能、剧本、记忆库、运行时、Hook、评估与测试统一收敛在单仓根目录，消除多层嵌套与重复规则文件。
-2. **环境变量去硬编码**：全部路径解析优先读取 `$PSTACK_OS_HOME`（未设置时自动回退当前检出目录），避免绑定特定盘符或用户名。
-3. **跨平台薄封装**：运维脚本核心逻辑收敛在纯 stdlib Python（`scripts/switch_host.py`、`scripts/install_pstack_hooks.py`），Windows 使用 UTF-8 BOM `.ps1`、macOS/Linux 使用严格 LF `.sh`。
-4. **安全与预算门禁**：由 `runtime/gatekeeper.py` 守住 `AGENTS.md == CLAUDE.md <= 4096B`、Skill frontmatter ≤ 12000B、0 断链、0 孤儿笔记与 0 凭据泄漏。
+1. 以仓库根目录作为唯一 SSOT，通过环境变量 `PSTACK_OS_HOME` 解析路径，杜绝硬编码盘符或个人目录名。
+2. 保留零第三方依赖的 Python 标准库核心：`lib/`（`secrets.py`、`output_guard.py`、`registry.py`）、`runtime/`（`rsi_engine`、`noodle_engine`、`gatekeeper`、`business_bridge`、`pstack_cli.py`）。
+3. 宿主同步与 Git `pre-commit` 安装统一收口到跨平台脚本（`scripts/switch_host.py`、`scripts/install_pstack_hooks.py`），并附 `.ps1` 与 `.sh` 薄封装。
+4. 通用工程不变量沉淀于 `brain/principles/domain-invariants.md`，企业私有扩展与凭据严格隔离在本地或私有层。
 
 ## 后果
 
-- 优点：开箱即用、`git clone` 到任意目录即可运行、跨平台一致且易于团队分发。
-- 保障：每次改动通过 `python runtime/pstack_cli.py audit`、`unittest` 与 `evals/run_evals.py` 实证门禁。
+- 优点：可克隆到任意目录与操作系统，单仓即可通过全量审计、单测与回归评估。
+- 保障：由 `gatekeeper.py` 守住 `AGENTS.md == CLAUDE.md <= 4096B`、Skill frontmatter ≤ 12000B 与 0 断链/0 泄漏。

@@ -12,9 +12,9 @@
    - 运行 `python runtime/pstack_cli.py bridge run freshness`（或 `--dry-run` 预检），确认本地代码是否落后线上版本。
    - 牢记四不等于（详见 [domain-invariants](../brain/principles/domain-invariants.md)）：本地 ≠ 线上、缓存 ≠ 当前、采样未命中 ≠ 未发生、静态检查 ≠ 行为通过。
 2. **分层只读取证**（`domain-ops-bridge`）
-   - **指标层**：用 `report` / `verify-指标口径` 确认波动区间、量级与场景（指标口径 必合并 `ios + intelligent_ios`，周期率按加权计算）。
-   - **日志/事件层**：用 `es` / `logs` 按 `traceId`（BJS 开头）精确下钻；`requestId`（HT 开头）仅用于业务中台对账。
-   - **配置层**：用 `config` 核对当前线上开关与阈值，不依赖旧缓存。
+   - **指标层**：核对波动区间、量级与场景，跨时段/多场景汇总必须按总量加权计算。
+   - **日志/事件层**：按 `traceId` / `requestId` 精确下钻核对关键节点与异常堆栈。
+   - **配置层**：核对当前线上开关与阈值，不依赖旧缓存或历史快照。
    - 大输出自动由 `output_guard` 落盘，防止上下文溢出（`principle-guard-context`）。
 3. **收敛与止损判断**
    - 区分事实与推断；同假设失败 2 次即停并重查证据。

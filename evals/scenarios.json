@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "pstack-os 确定性回归评估场景：覆盖 /poteto-mode 路由、RSI 闭环、Noodle 信任门禁与业务桥接。",
+  "description": "pstack-os 确定性回归评估场景：覆盖 /poteto-mode 路由、RSI 闭环、Noodle 信任门禁与运维桥接。",
   "scenarios": [
     {
       "id": "S01-route-incident",
@@ -82,17 +82,17 @@
     },
     {
       "id": "S13-bridge-alias-resolution",
-      "title": "业务桥接层准确解析 example-api/orders-api/async-worker 别名且零明文凭据",
+      "title": "运维桥接层准确解析 example-api/orders-api/async-worker 别名且零明文凭据",
       "kind": "bridge_alias"
     },
     {
       "id": "S14-bridge-tools-and-vault",
-      "title": "业务桥接层内置工具脚本全部存在且 vault_status 仅返回 OK/MISSING",
+      "title": "运维桥接层内置工具脚本全部存在且 vault_status 仅返回 OK/MISSING",
       "kind": "bridge_tools_vault"
     },
     {
       "id": "S15-gatekeeper-self-audit",
-      "title": "统一仓库 / 通过 gatekeeper 全项审计",
+      "title": "仓库通过 gatekeeper 全项审计",
       "kind": "gatekeeper_audit"
     }
   ]

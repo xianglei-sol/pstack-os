@@ -201,6 +201,8 @@ def _check_markdown_links(root: Path) -> dict[str, Any]:
             continue
         if ".archive" in rel_parts:
             continue
+        if "templates" in rel_parts:
+            continue
         md_files.append(path)
 
     for md_file in md_files:

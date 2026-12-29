@@ -13,7 +13,7 @@
 ┌─────────────────────────────────────────────────────────────┐
 │  Agent 层（/ → 全局宿主）                       │
 │  1. /poteto-mode 路由 → 命中 9 套 Playbook + 8 个 principle  │
-│  2. 22 个技能并存（19 工程/RSI + 14 通用工程，零重名）   │
+│  2. 22 个通用工程/RSI 技能并存（零重名）   │
 │  3. 遇到内部系统 → domain-ops-bridge / 业务技能安全只读脚本   │
 │  4. 结束/失败 → RSI（reflect → ruminate → meditate → promote）│
 └──────────────────────────┬──────────────────────────────────┘
@@ -34,7 +34,7 @@
 |---|---|---|
 | 日常 9 套 Playbook + 8 个 `principle-*` | 自动路由 | 只需 `/poteto-mode <意图>`（内部调用 `pstack_cli.py route`） |
 | 6 个工程微技能（`how`/`why`/`architect`/`interrogate`/`arena`/`unslop`） | 按需点名 | 仅需覆盖默认行为时显式指定 |
-| Antigravity 会话简报 & 高危 Git 拦截 | **全自动** | [.agents/hooks.json](../.agents/hooks.json) → `agy_hook_adapter.py` |
+| Antigravity 会话简报 & 高危 Git 拦截 | **全自动** | [switch_host.py](../scripts/switch_host.py)（生成全局 `hooks.json`）→ [agy_hook_adapter.py](../hooks/agy_hook_adapter.py) |
 | Git 提交前质量门禁 | **全自动** | [install-pstack-hooks.ps1](../scripts/install-pstack-hooks.ps1) → `pre_commit_guard.py` + `check_diff_hygiene.py` |
 | Noodle `verify` 失败记账 | **全自动** | `verify_order` 失败自动标 `rejected` 并触发 `rsi_engine.reflect` |
 | `ruminate` / `meditate` 定期巡检 | **定时自动** | 推荐 Antigravity `/schedule` 或 Windows 任务计划每周运行 |
@@ -48,7 +48,7 @@
 # 1) 全量结构/预算/死链/凭据状态审计（绝不打印明文）
 python /runtime\pstack_cli.py audit
 
-# 2) 检查 内置桥接工具与凭据完备度（仅报 OK / MISSING）
+# 2) 检查 3 个内置运维工具与凭据完备度（仅报 OK / MISSING）
 python /runtime\pstack_cli.py bridge list
 python /runtime\pstack_cli.py bridge status
 
@@ -84,7 +84,7 @@ python /runtime\pstack_cli.py route --task "线上核心订单成功率下降排
 
 | 场景 | 命中剧本 | 推荐开场白 |
 |---|---|---|
-| 线上指标异常 | `incident` (`strict`) | `/poteto-mode 线上<现象>排查：先查新鲜度再按 监控→ES→日志平台→配置中心 取证，先不改代码。` |
+| 线上指标异常 | `incident` (`strict`) | `/poteto-mode 线上<现象>排查：先查新鲜度再按 监控→ES→天网→TC配置 取证，先不改代码。` |
 | 修 Bug | `bug` (`standard`) | `/poteto-mode 修复 <模块> <报错>：先复现再查根因，连续 2 次假设失败即停，最小补丁后自证。` |
 | 新功能 | `feature` (`standard`) | `/poteto-mode 实现 <功能>：验收标准（苹果派）为 <1/2/3>，先对齐边界再拆原子步骤与单测。` |
 | 重构 | `refactor` (`standard`) | `/poteto-mode 重构 <模块>：先补行为测试，优先删冗余，保持契约不变。` |
@@ -102,17 +102,17 @@ python /runtime\pstack_cli.py route --task "线上核心订单成功率下降排
 # 1) 单次踩坑/纠错落盘（若 --category 为 hook/unit-test/eval/script-guard，自动标 promoted=true）
 python /runtime\pstack_cli.py rsi reflect `
   --title "重试分支漏打 traceId" `
-  --symptom "日志平台按订单号检索缺失重试轨迹" `
+  --symptom "日志平台按 traceId 检索缺失重试轨迹" `
   --lesson "重试分支必须打印 [order-retry] traceId=... reason=..." `
   --category prose `
-  --pattern-key retry-missing-trace-id
+  --pattern-key order-retry-missing-trace
 
 # 2) 反刍挖矿（聚合重复 >= 2 次未晋升模式 + 扫描 git fix/revert 簇 -> 幂等入队 .noodle/backlog.json）
 python /runtime\pstack_cli.py rsi ruminate --days 14 --repo <业务仓库路径> --write-backlog
 
 # 3) 结构化晋升（--target-category 仅允许 hook / unit-test / eval / script-guard）
 python /runtime\pstack_cli.py rsi promote `
-  --pattern-key retry-missing-trace-id `
+  --pattern-key order-retry-missing-trace `
   --target-category script-guard `
   --artifact /scripts\check_diff_hygiene.py
 
@@ -132,11 +132,11 @@ python /runtime\pstack_cli.py rsi scorecard
 python /runtime\pstack_cli.py noodle mise
 python /runtime\pstack_cli.py noodle backlog-add `
   --title "补齐重试超时日志断言" --skill bug --priority high --risk-tier fast `
-  --owner-path "tests/test_occupy.py" --verify-cmd "python -m unittest tests/test_occupy.py"
+  --owner-path "tests/test_retry.py" --verify-cmd "python -m unittest tests/test_retry.py"
 python /runtime\pstack_cli.py noodle schedule --max-orders 3
 python /runtime\pstack_cli.py noodle dispatch --order-id <ORDER_ID> --repo <业务仓库路径> --use-worktree
 python /runtime\pstack_cli.py noodle verify --order-id <ORDER_ID>
-python /runtime\pstack_cli.py noodle merge --order-id <ORDER_ID> --approved-by YOUR_USER
+python /runtime\pstack_cli.py noodle merge --order-id <ORDER_ID> --approved-by reviewer
 ```
 
 | 等级 | `trustMode`（在 [pstack.config.json](../pstack.config.json) 配置） | 放行规则 |
@@ -148,16 +148,11 @@ python /runtime\pstack_cli.py noodle merge --order-id <ORDER_ID> --approved-by Y
 
 ---
 
-## 七、`domain-ops-bridge` 业务运维桥接（8 工具）
+## 七、`domain-ops-bridge` 运维桥接（3 内置工具）
 
 ```powershell
 python /runtime\pstack_cli.py bridge run freshness -- --all-registered
 python /runtime\pstack_cli.py bridge run diff-hygiene -- --repo <业务仓库路径>
-python /runtime\pstack_cli.py bridge run verify-指标口径 -- --help
-python /runtime\pstack_cli.py bridge run logs -- --help
-python /runtime\pstack_cli.py bridge run es -- --help
-python /runtime\pstack_cli.py bridge run report -- --help
-python /runtime\pstack_cli.py bridge run config -- --help
 python /runtime\pstack_cli.py bridge run audit -- audit
 ```
 

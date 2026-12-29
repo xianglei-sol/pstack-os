@@ -65,11 +65,11 @@ flowchart TD
     I --> J["scorecard: code_enforced_rate_pct 提升"]
 ```
 
-## 4. 旧版 `D:\pstack-os` 与 `pstack-os/` 对比
+## 4. 演进前后对比
 
 | 维度 | 收编前（双层 Sidecar） | 当前统一单仓（`$PSTACK_OS_HOME`） |
 |---|---|---|
-| 接入方式 | 规则/脚本分散且存在旁路嵌套 | 单一干净跨平台仓库，依赖 `$PSTACK_OS_HOME`，22 个技能统一管理 |
+| 接入方式 | 规则/脚本分散且存在旁路嵌套 | 单一干净跨平台仓库，依赖 `$PSTACK_OS_HOME`，22 个通用技能统一管理 |
 | 任务入口 | 需人工挑选具体 Skill | 单入口 `/poteto-mode` + `pstack_cli.py route` 确定性路由 9 套剧本 |
 | 规则预算 | 依赖人工克制文档膨胀 | `gatekeeper` 硬卡 `AGENTS.md ≤ 4096B`、Skill frontmatter 总量 ≤ 12000B |
 | 经验沉淀 | `record_correction.py` 单向记录 | `reflect -> ruminate -> backlog -> verify -> promote -> meditate` 全闭环 |

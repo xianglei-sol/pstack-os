@@ -1,4 +1,4 @@
-"""业务桥接层（TOOLS / resolve_service / vault_status / run_tool）测试。"""
+"""运维桥接层（TOOLS / resolve_service / vault_status / run_tool）测试。"""
 
 from __future__ import annotations
 

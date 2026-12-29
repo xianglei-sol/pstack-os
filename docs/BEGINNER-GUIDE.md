@@ -85,12 +85,12 @@ sh scripts/switch-host.sh --targets antigravity-global --mode symlink --install-
 **Windows (PowerShell)**：
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install-pstack-hooks.ps1 `
-  -RepoPath <your-project-repo> -InstallHook
+  -RepoPath D:\projects\your-service -InstallHook
 ```
 
 **macOS / Linux (bash / zsh)**：
 ```sh
-sh scripts/install-pstack-hooks.sh --repo-path <your-project-repo> --install-hook
+sh scripts/install-pstack-hooks.sh --repo-path ~/projects/your-service --install-hook
 ```
 
 **做完上面 4 步，新开一个 Antigravity 对话，就已经全部生效了！**
@@ -109,7 +109,7 @@ sh scripts/install-pstack-hooks.sh --repo-path <your-project-repo> --install-hoo
 | **高危 Git 命令硬拦截** | AI 试图执行 `git reset --hard` 或 `git push --force` 时（`PreToolUse` Hook） | 防止 AI 手滑丢代码或强推覆盖团队分支 |
 | **提交前代码质检** | 业务仓每次 `git commit` 时（`pre-commit` Hook） | 拦截明文密码日志、崩溃临时文件、删除测试断言、提醒缺中文注释和排查日志 |
 | **自动选剧本和原则** | 你说 `/poteto-mode <需求>` 后 | 自动判断该走修 Bug / 新功能 / 重构 / 线上排障等 9 套流程，不用你记剧本名 |
-| **大结果防撑爆上下文** | 查日志平台/ES/报表返回超长内容时 | 自动落盘到系统临时目录，只把摘要给 AI 看 |
+| **大结果防撑爆上下文** | 查日志/ES/报表返回超长内容时 | 自动落盘到系统临时目录，只把摘要给 AI 看 |
 | **验证失败自动记错题** | Noodle 工单跑测试失败时 | 自动把失败原因记进 `brain/sessions/` 错题本 |
 
 ### 🟡 黄灯：配一次定时，或者偶尔说一声就行（**半自动**）
@@ -123,7 +123,7 @@ sh scripts/install-pstack-hooks.sh --repo-path <your-project-repo> --install-hoo
 1. **干活前给目标**：对 AI 说 `/poteto-mode <你要做什么>`；如果是比较大的新功能，顺手加一句“做到什么样算完成”。
 2. **AI 犯错被你纠正后，顺嘴说一句**：**“把这次教训 `reflect` 记进错题本。”**
    - 当 AI 提醒你“这个坑已经出现第 2 次了”，再说一句：**“把它 `promote` 成单元测试或拦截规则。”**
-3. **高风险改动你来点头**：涉及线上配置、资金、权限、核心订单状态机（`Strict` 级）时，AI 会停下来给你看**回滚方案 + 上线观测指标**，确认没问题你回复“可以合并/继续”即可。
+3. **高风险改动你来点头**：涉及线上配置、资金、权限、核心业务状态机（`Strict` 级）时，AI 会停下来给你看**回滚方案 + 上线观测指标**，确认没问题你回复“可以合并/继续”即可。
 
 ---
 
@@ -134,7 +134,7 @@ sh scripts/install-pstack-hooks.sh --repo-path <your-project-repo> --install-hoo
 | **周一早上** | 直接开新对话干活 | 🟢 Hook 自动播报状态和未处理提醒 |
 | **要修个 Bug** | `/poteto-mode 修复 xxx 报错，先复现再修，修完跑测试证明` | 🟢 自动走 `bug` 剧本 → 复现 → 根因 → 最小改动 → 自证 |
 | **要做新功能** | `/poteto-mode 新增 xxx 功能，验收标准是 1)… 2)…` | 🟢 自动走 `feature` 剧本 → 对齐边界 → 写代码/注释/日志/单测 |
-| **线上指标掉了** | `/poteto-mode 排查线上订单处理成功率下降，先别改代码` | 🟢 自动走 `incident` 剧本 → 查新鲜度 → 调监控/ES/日志平台取证 |
+| **线上指标掉了** | `/poteto-mode 排查线上核心接口成功率下降，先别改代码` | 🟢 自动走 `incident` 剧本 → 查新鲜度 → 调监控/ES/日志取证 |
 | **改完提交代码** | 正常 `git commit` | 🟢 `pre-commit` 自动质检，有问题会拦住并告诉你怎么改 |
 | **AI 犯了个低级错** | “不对，应该是 xxx。把这次教训 reflect 记下来。” | 🔵 你开口 → AI 自动落盘错题本并更新索引 |
 | **周五下班前** | “帮我做每周 RSI 体检” | 🟡 AI 自动跑 `ruminate` + `meditate` + `audit`，告诉你有没有需要固化的重复坑 |

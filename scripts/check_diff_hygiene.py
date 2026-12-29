@@ -230,14 +230,14 @@ def check_doc_sync(changed_files: list[str]) -> list[dict[str, Any]]:
                 "message": f"改动了 skills/{skill_name}/scripts/ 下脚本但未更新 {expected_doc}，请核对参数/行为是否需要同步文档。",
             })
 
-    # Rule B: registry/resources.json -> registry/resources.json
-    if "registry/resources.json" in norm_files and "registry/resources.json" not in norm_files:
+    # Rule B: registry/resources.json -> skills/resource-semantics/SKILL.md
+    if "registry/resources.json" in norm_files and "skills/resource-semantics/SKILL.md" not in norm_files:
         findings.append({
             "level": "WARN",
             "rule": "doc-sync",
-            "file": "registry/resources.json",
+            "file": "skills/resource-semantics/SKILL.md",
             "line": 0,
-            "message": "改动了 registry/resources.json 但未同步 registry/resources.json。",
+            "message": "改动了 registry/resources.json 但未同步 skills/resource-semantics/SKILL.md。",
         })
 
     # Rule C: lib/*.py -> tests/
@@ -342,7 +342,7 @@ def check_business_logging(added_by_file: dict[str, list[tuple[int, str]]]) -> l
             "file": rel_path,
             "line": lines[0][0] if lines else 0,
             "message": (
-                f"{reason}，但未检测到链路排查日志（建议按 [节点名] traceId=... code=... reason=... 格式打印关键节点）。"
+                f"{reason}，但未检测到链路排查日志（建议按 [节点名] serialNumber=... code=... reason=... 格式打印关键节点）。"
             ),
         })
     return findings

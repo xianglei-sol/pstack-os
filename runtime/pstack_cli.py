@@ -28,7 +28,7 @@ ROUTE_RULES: list[dict[str, Any]] = [
             re.IGNORECASE,
         ),
         "principles": ["evidence-before-claims", "stop-bleeding-first", "freshness-check"],
-        "skills": ["domain-ops-bridge", "domain-ops-bridge", "domain-ops-bridge", "domain-ops-bridge"],
+        "skills": ["domain-ops-bridge", "systematic-debugging"],
         "risk_tier": "strict",
         "reason": "命中线上事故/指标异常信号，走 incident 止血与根因取证剧本",
     },
