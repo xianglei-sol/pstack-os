@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29T17:21:39+08:00",
+  "trustMode": "supervised",
+  "scheduledSkills": [
+    {
+      "skill": "domain-ops-bridge",
+      "schedule": "on-demand or nightly read-only health check",
+      "description": "只读桥接 $PSTACK_OS_HOME 运维与质量脚本（仓库新鲜度、diff 卫生、全仓审计），可扩展自定义工具。",
+      "path": "skills/domain-ops-bridge/SKILL.md"
+    },
+    {
+      "skill": "meditate",
+      "schedule": "weekly maintenance",
+      "description": "审计 brain/ 记忆库的孤岛笔记、过期条目与断链 wikilink，并安全归档至 brain/.archive/。",
+      "path": "skills/meditate/SKILL.md"
+    },
+    {
+      "skill": "reflect",
+      "schedule": "after every session or task failure/correction",
+      "description": "将任务失败、纠错与新经验结构化沉淀至 brain/sessions 与 evals/corrections.jsonl。",
+      "path": "skills/reflect/SKILL.md"
+    },
+    {
+      "skill": "ruminate",
+      "schedule": "daily or weekly after work sessions",
+      "description": "挖掘纠错记录、会话日志与 git 历史中未晋升的重复摩擦，并入队 rsi-promote 任务。",
+      "path": "skills/ruminate/SKILL.md"
+    }
+  ],
+  "backlogSummary": {
+    "total": 0,
+    "ready": 0,
+    "scheduled": 0,
+    "done": 0,
+    "byPriority": {}
+  },
+  "activeOrders": [],
+  "rsiScorecard": {
+    "total_corrections": 3,
+    "code_enforced": 3,
+    "code_enforced_rate_pct": 100.0,
+    "unique_patterns": 3,
+    "unpromoted_repeats": 0,
+    "brain_note_count": 4,
+    "rsi_health": "healthy"
+  }
+}

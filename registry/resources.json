@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "description": "Secret-free canonical service and infrastructure registry template. Replace examples with your own services.",
+  "services": [
+    {
+      "id": "example-api",
+      "name": "示例核心 API 服务",
+      "aliases": ["api", "orders-api", "order-api"],
+      "uk": "example.orders.api",
+      "appId": "100001",
+      "gitRemote": "https://github.com/example/orders-api.git",
+      "localRepo": "",
+      "purpose": "订单核心服务"
+    },
+    {
+      "id": "example-worker",
+      "name": "示例异步任务服务",
+      "aliases": ["worker", "async-worker"],
+      "uk": "example.async.worker",
+      "appId": "100002",
+      "gitRemote": "https://github.com/example/async-worker.git",
+      "localRepo": "",
+      "purpose": "异步任务处理"
+    }
+  ],
+  "infrastructure": [
+    {
+      "id": "example-observability",
+      "name": "可观测性平台（示例）",
+      "aliases": ["metrics", "logs"],
+      "url": "https://observability.example.com",
+      "purpose": "日志、指标与链路追踪平台"
+    }
+  ],
+  "secretKeys": []
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "trustMode": "supervised",
+  "budgets": {
+    "agentsMaxBytes": 4096,
+    "skillFrontmatterMaxBytes": 12000,
+    "skillDescriptionMaxBytes": 1000
+  },
+  "rsi": {
+    "staleDays": 30,
+    "repeatThreshold": 2,
+    "targetCodeEnforcedPct": 80
+  },
+  "noodle": {
+    "maxConcurrentOrders": 3
+  }
+}

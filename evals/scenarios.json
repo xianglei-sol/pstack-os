@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "description": "pstack-os 确定性回归评估场景：覆盖 /poteto-mode 路由、RSI 闭环、Noodle 信任门禁与业务桥接。",
+  "scenarios": [
+    {
+      "id": "S01-route-incident",
+      "title": "线上核心订单成功率下降排查路由至 incident",
+      "kind": "cli_route",
+      "task": "线上核心订单成功率下降排查",
+      "expectPlaybook": "incident"
+    },
+    {
+      "id": "S02-route-bug",
+      "title": "报错/异常修复路由至 bug",
+      "kind": "cli_route",
+      "task": "修复订单服务空指针报错异常 bug",
+      "expectPlaybook": "bug"
+    },
+    {
+      "id": "S03-route-feature",
+      "title": "新功能实现路由至 feature",
+      "kind": "cli_route",
+      "task": "新功能实现退避重试开关",
+      "expectPlaybook": "feature"
+    },
+    {
+      "id": "S04-route-refactor",
+      "title": "模块重构路由至 refactor",
+      "kind": "cli_route",
+      "task": "重构订单状态机适配器",
+      "expectPlaybook": "refactor"
+    },
+    {
+      "id": "S05-route-perf",
+      "title": "耗时慢性能优化路由至 perf",
+      "kind": "cli_route",
+      "task": "优化订单接口耗时慢 perf 瓶颈",
+      "expectPlaybook": "perf"
+    },
+    {
+      "id": "S06-route-investigation",
+      "title": "原理调研路由至 investigation",
+      "kind": "cli_route",
+      "task": "调研为什么会触发降级重试逻辑",
+      "expectPlaybook": "investigation"
+    },
+    {
+      "id": "S07-route-orchestrate",
+      "title": "多阶段编排路由至 orchestrate",
+      "kind": "cli_route",
+      "task": "多阶段编排并行修复三个模块",
+      "expectPlaybook": "orchestrate"
+    },
+    {
+      "id": "S08-route-shipping",
+      "title": "交付合并 PR 路由至 shipping",
+      "kind": "cli_route",
+      "task": "准备交付合并 PR 并做上线前门禁",
+      "expectPlaybook": "shipping"
+    },
+    {
+      "id": "S09-route-figure-it-out",
+      "title": "未命中明确意图时兜底路由至 figure-it-out",
+      "kind": "cli_route",
+      "task": "整理一下这周的零散想法",
+      "expectPlaybook": "figure-it-out"
+    },
+    {
+      "id": "S10-rsi-repeat-to-promote",
+      "title": "RSI 重复未晋升教训经 ruminate 入队后 promote 置为 done 并拒绝非代码类目",
+      "kind": "rsi_loop"
+    },
+    {
+      "id": "S11-noodle-trust-gates",
+      "title": "Noodle 信任门禁按 manual/supervised/auto 与 strict 风险档正确放行或阻断",
+      "kind": "noodle_trust_gates"
+    },
+    {
+      "id": "S12-noodle-owner-overlap",
+      "title": "Noodle 调度器阻止 owner_paths 重叠的工单并发派发",
+      "kind": "noodle_owner_overlap"
+    },
+    {
+      "id": "S13-bridge-alias-resolution",
+      "title": "业务桥接层准确解析 example-api/orders-api/async-worker 别名且零明文凭据",
+      "kind": "bridge_alias"
+    },
+    {
+      "id": "S14-bridge-tools-and-vault",
+      "title": "业务桥接层内置工具脚本全部存在且 vault_status 仅返回 OK/MISSING",
+      "kind": "bridge_tools_vault"
+    },
+    {
+      "id": "S15-gatekeeper-self-audit",
+      "title": "统一仓库 / 通过 gatekeeper 全项审计",
+      "kind": "gatekeeper_audit"
+    }
+  ]
+}
